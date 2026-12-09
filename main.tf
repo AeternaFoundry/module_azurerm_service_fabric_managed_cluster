@@ -97,5 +97,15 @@ resource "azurerm_service_fabric_managed_cluster" "service_fabric_managed_cluste
       vm_size = node_type.value.vm_size
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
