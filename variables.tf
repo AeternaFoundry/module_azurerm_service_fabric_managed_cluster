@@ -159,10 +159,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.service_fabric_managed_clusters : (
+        (v.password_key_vault_id == null) == (v.password_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both password_key_vault_id and password_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.service_fabric_managed_clusters : (
         v.dns_name == null || (can(regex("^[a-z0-9]+(-*[a-z0-9])*$", v.dns_name)))
       )
     ])
     error_message = "The dns name of the cluster must have lowercase letters, numbers and hyphens. The first character must be a letter and the last character a letter or number"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.service_fabric_managed_clusters : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
   }
   validation {
     condition = alltrue([
@@ -234,7 +250,7 @@ EOT
         v.node_type == null || alltrue([for item in v.node_type : (item.data_disk_type == null || (contains(["Premium_LRS", "Standard_LRS", "StandardSSD_LRS"], item.data_disk_type)))])
       )
     ])
-    error_message = "must be one of: Premium_LRS, Standard_LRS, StandardSSD_LRS"
+    error_message = "must be one of: \"Premium_LRS\", \"Standard_LRS\", \"StandardSSD_LRS\""
   }
   validation {
     condition = alltrue([
@@ -282,7 +298,7 @@ EOT
         v.authentication == null || (v.authentication.certificate == null || alltrue([for item in v.authentication.certificate : (contains(["AdminClient", "ReadOnlyClient"], item.type))]))
       )
     ])
-    error_message = "must be one of: AdminClient, ReadOnlyClient"
+    error_message = "must be one of: \"AdminClient\", \"ReadOnlyClient\""
   }
   validation {
     condition = alltrue([
@@ -346,7 +362,7 @@ EOT
         alltrue([for item in v.lb_rule : (contains(["http", "https", "tcp"], item.probe_protocol))])
       )
     ])
-    error_message = "must be one of: http, https, tcp"
+    error_message = "must be one of: \"http\", \"https\", \"tcp\""
   }
   validation {
     condition = alltrue([
@@ -362,7 +378,7 @@ EOT
         alltrue([for item in v.lb_rule : (contains(["tcp", "udp"], item.protocol))])
       )
     ])
-    error_message = "must be one of: tcp, udp"
+    error_message = "must be one of: \"tcp\", \"udp\""
   }
   validation {
     condition = alltrue([
@@ -370,7 +386,7 @@ EOT
         v.sku == null || (contains(["Basic", "Standard"], v.sku))
       )
     ])
-    error_message = "must be one of: Basic, Standard"
+    error_message = "must be one of: \"Basic\", \"Standard\""
   }
   validation {
     condition = alltrue([
@@ -386,8 +402,8 @@ EOT
         v.upgrade_wave == null || (contains(["Wave1", "Wave2", "Wave0"], v.upgrade_wave))
       )
     ])
-    error_message = "must be one of: Wave1, Wave2, Wave0"
+    error_message = "must be one of: \"Wave1\", \"Wave2\", \"Wave0\""
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
